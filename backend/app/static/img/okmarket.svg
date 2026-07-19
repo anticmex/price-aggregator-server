@@ -1,0 +1,8 @@
+<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+  <!-- Красный круг -->
+  <circle cx="10" cy="10" r="10" fill="#E30613" />
+  <!-- Белая надпись «ОК» -->
+  <text x="10" y="13.5" font-size="7" fill="white" text-anchor="middle" font-weight="bold" font-family="Arial, sans-serif">ОК</text>
+  <!-- Зелёный листок (стилизованный) -->
+  <path d="M 14 5 Q 16 7 15 9 Q 13 10 14 8 Z" fill="#64B446" />
+</svg>

@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.idea/
+.DS_Store
+*.log
+chrome_profiles/
+backups/
+scripts_archive/
+_obsolete_backup_/
+*.rar
+*.zip
+*.tar.gz

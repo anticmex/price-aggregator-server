@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Aggregator — Админка</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <a href="/" class="header__logo">
+                <div class="header__logo-icon">&#128230;</div>
+                Price Aggregator
+            </a>
+            <nav class="header__nav">
+                <a href="/" class="header__nav-link">Поиск</a>
+                <a href="/static/admin.html" class="header__nav-link active">Админка</a>
+            </nav>
+        </header>
+
+        <!-- Refresh Bar -->
+        <div class="refresh-bar">
+            <span class="refresh-bar__text" id="lastUpdated">Последнее обновление: —</span>
+            <button class="refresh-bar__btn" id="refreshBtn">&#8635; Обновить</button>
+        </div>
+
+        <!-- Status Panels -->
+        <div class="admin-panels">
+            <div class="admin-panel">
+                <div class="admin-panel__title">&#128722; Задач в очереди</div>
+                <div class="admin-panel__value" id="parserTasks">—</div>
+            </div>
+            <div class="admin-panel">
+                <div class="admin-panel__title">&#128308; Ожидают капчи</div>
+                <div class="admin-panel__value warning" id="parserPaused">—</div>
+            </div>
+        </div>
+
+                <!-- Active Task -->
+        <div class="tasks-section" id="activeTaskSection" style="display: none;">
+            <div class="tasks-section__title">&#9881; Активная задача</div>
+            <div class="admin-panel" style="margin-bottom: 16px;">
+                <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Сеть</div>
+                        <div style="font-weight: 600;" id="activeParser">—</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Запрос</div>
+                        <div style="font-weight: 600;" id="activeQuery">—</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Запущена</div>
+                        <div style="font-weight: 600;" id="activeStarted">—</div>
+
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Страниц</div>
+                        <div style="font-weight: 600;" id="activePages">—</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Товаров</div>
+                        <div style="font-weight: 600;" id="activeProducts">—</div>
+                    </div>
+
+                    </div>
+                    <div style="margin-left: auto;">
+                        <div class="loading__spinner" id="activeSpinner" style="width: 24px; height: 24px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                <!-- Add Task -->
+        <div class="tasks-section">
+            <div class="tasks-section__title">&#10133; Добавить задачу парсинга</div>
+            <form class="search-form" id="addTaskForm" autocomplete="off" style="margin-bottom: 24px;">
+                <div class="search-input-wrapper">
+                    <input
+                        type="text"
+                        class="search-input"
+                        id="taskQuery"
+                        placeholder="Поисковый запрос, например: молоко"
+                        minlength="2"
+                    >
+                </div>
+                <button type="submit" class="search-submit">&#9654; Отправить</button>
+            </form>
+            <div id="taskStatus" style="font-size: 0.875rem; color: var(--success); display: none;"></div>
+        </div>
+
+        <!-- Normalization -->
+        <div class="tasks-section">
+            <div class="tasks-section__title">&#128260; Нормализация товаров</div>
+            <button id="normalizeBtn" class="search-submit" style="margin-bottom: 16px;">
+                &#9654; Запустить нормализацию
+            </button>
+            <div id="normalizeStatus" style="font-size: 0.875rem; color: var(--success); display: none;"></div>
+        </div>
+
+
+        <!-- Parse Shops -->
+        <div class="tasks-section">
+            <div class="tasks-section__title">&#127981; Магазины Перекрёстка</div>
+            <button id="parseShopsBtn" class="search-submit" style="margin-bottom: 16px;">
+                &#9654; Обновить список магазинов
+            </button>
+            <div id="parseShopsStatus" style="font-size: 0.875rem; color: var(--success); display: none;"></div>
+        </div>
+
+        <!-- Stop Worker -->
+        <div class="tasks-section">
+            <div class="tasks-section__title">&#9209; Управление воркером</div>
+            <button id="stopWorkerBtn" class="search-submit" style="margin-bottom: 16px; background: var(--danger);">
+                &#9209; Остановить воркер
+            </button>
+            <div id="stopWorkerStatus" style="font-size: 0.875rem; color: var(--success); display: none;"></div>
+        </div>
+
+        <!-- Paused Tasks -->
+        <div class="tasks-section">
+            <div class="tasks-section__title">&#128274; Задачи, ожидающие ручного прохода капчи</div>
+            <div id="pausedTasksContainer">
+                <table class="tasks-table" id="pausedTasksTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Сеть</th>
+                            <th>URL</th>
+                            <th>Тип капчи</th>
+                            <th>Остановлена</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pausedTasksBody"></tbody>
+                </table>
+                <div class="no-tasks" id="noTasks">
+                    Нет задач, ожидающих капчи
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="tasks-section">
+            <div class="tasks-section__title">&#128337; История действий</div>
+            <div id="activityLog" style="font-size: 0.8rem; color: var(--text-muted);">
+                Загрузка...
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Price Aggregator &copy; 2026
+        </footer>
+    </div>
+
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

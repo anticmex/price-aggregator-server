@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Aggregator — Поиск товаров</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
+</head>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <a href="/" class="header__logo">
+                <div class="header__logo-icon">&#128230;</div>
+                Price Aggregator
+            </a>
+            <nav class="header__nav">
+                <a href="/" class="header__nav-link active">Поиск</a>
+                <a href="/static/admin.html" hidden class="header__nav-link">Админка</a>
+            </nav>
+        </header>
+
+        <!-- City Select -->
+        <section class="search-section" id="citySection">
+            <div class="admin-panel" style="text-align: center;">
+                <div class="admin-panel__title" style="margin-bottom: 20px;">&#127961; Выберите город</div>
+                <select id="citySelect" class="search-input" style="max-width: 400px; padding: 14px 20px;">
+                    <option value="">Загрузка городов...</option>
+                </select>
+                <button id="cityConfirm" class="search-submit" style="margin-top: 16px;">Продолжить</button>
+            </div>
+        </section>
+
+        <!-- Address Suggest (DaData) -->
+        <section class="search-section" id="addressSection" style="display: none;">
+            <div class="admin-panel" style="text-align: center; position: relative;">
+                <div class="admin-panel__title" style="margin-bottom: 20px;">📍 Введите адрес доставки</div>
+                <div style="position: relative; max-width: 400px; margin: 0 auto;">
+                    <input
+                        type="text"
+                        id="addressInput"
+                        class="search-input"
+                        placeholder="Начните вводить адрес..."
+                        autocomplete="off"
+                        style="padding: 14px 20px; width: 100%;"
+                    >
+                    <ul id="addressSuggestions" class="suggestions-list" style="display: none;"></ul>
+                </div>
+                <!-- Поле для номера дома (появляется после выбора адреса) -->
+                <div id="houseNumberGroup" style="margin-top: 12px; display: none;">
+                    <input
+                        type="text"
+                        id="houseInput"
+                        class="search-input"
+                        placeholder="Дом (необязательно)"
+                        style="max-width: 200px; padding: 10px 16px;"
+                    >
+                </div>
+                <button id="addressConfirm" type="button" class="search-submit" style="margin-top: 16px;">Продолжить</button>
+            </div>
+        </section>
+
+       <!-- Search (hidden until city and address chosen) -->
+        <section class="search-section" id="searchSection" style="display: none;">
+            <form class="search-form" id="searchForm" autocomplete="off">
+                <div class="search-input-wrapper">
+                    <input
+                        type="text"
+                        class="search-input"
+                        id="searchInput"
+                        placeholder="Введите название товара..."
+                        minlength="2"
+                    >
+                    <span class="search-input-icon">&#128269;</span>
+                </div>
+                <button type="submit" class="search-submit">Найти</button>
+            </form>
+
+            <!-- Чекбокс "Искать только в найденном" -->
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="localOnlyCheckbox">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">🔍 Искать только в найденном (без парсинга)</span>
+                </label>
+            </div>
+
+            <div style="margin-top: 12px; font-size: 0.8rem; color: var(--text-muted);">
+                Город: <strong id="currentCity">—</strong>
+                <button id="changeCity" class="refresh-bar__btn" style="margin-left: 8px;">Сменить</button>
+            </div>
+        </section>
+
+        <!-- Progress Bar -->
+        <div id="progressContainer" style="display: none; text-align: center; margin: 30px 0;">
+            <div class="loading__spinner" style="margin: 0 auto 12px;"></div>
+            <p id="progressText" style="color: var(--text-muted); font-size: 0.95rem;">Начинаем поиск...</p>
+        </div>
+
+        <!-- Results Header -->
+        <div class="results-header" id="resultsHeader" style="display: none;">
+            <span class="results-count">
+                Найдено: <strong id="resultsCount">0</strong> товаров
+            </span>
+        </div>
+
+        <!-- Loading (старый) -->
+        <div class="loading" id="loading" style="display: none;">
+            <div class="loading__spinner"></div>
+        </div>
+
+        <div id="warningContainer" class="warning-container" style="display:none;"></div>
+
+        <!-- Results Grid -->
+        <div class="products-grid" id="productsGrid"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <div class="empty-state__icon">&#128270;</div>
+            <div class="empty-state__text">Введите запрос для поиска товаров</div>
+            <div class="empty-state__hint">Например: молоко, хлеб, сыр</div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Price Aggregator &copy; 2026
+        </footer>
+    </div>
+
+    <script src="/static/js/search.js?v=38" defer></script>
+
+    <!-- Кнопка "Наверх" -->
+    <button id="scrollToTopBtn" class="scroll-to-top" title="Наверх">&#8593;</button>
+</body>
+</html>

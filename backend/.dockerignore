@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+*.egg
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Docker itself
+Dockerfile
+.dockerignore
+
+# Local data
+chrome_profiles/
+*.log
+*.png
+*.html
+*.json
+backups/
+scripts_archive/
+_obsolete_backup_/
+
+# Test files
+test_*.py
+verify_*.py
+diagnose_*.py
+check_*.py
+.pytest_cache/
+
+# Archives
+*.rar
+*.zip
+*.tar.gz

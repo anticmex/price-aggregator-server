@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Товар — Price Aggregator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <a href="/" class="header__logo">
+                <div class="header__logo-icon">&#128230;</div>
+                Price Aggregator
+            </a>
+            <nav class="header__nav">
+                <a href="/" class="header__nav-link">Поиск</a>
+                <a href="/static/admin.html" hidden class="header__nav-link">Админка</a>
+            </nav>
+        </header>
+
+        <div id="productName" class="tasks-section__title" style="font-size: 1.5rem; margin-bottom: 24px;">Загрузка...</div>
+
+        <!-- Фото товара -->
+        <div style="text-align: center; margin-bottom: 20px;">
+            <img id="productImage" src="" alt="" style="max-width: 300px; max-height: 300px; border-radius: 12px; object-fit: contain;" onerror="this.style.display='none'">
+        </div>
+
+        <!-- Кнопка возврата -->
+        <div style="margin-bottom: 20px;">
+            <a href="/" class="btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                &#8592; Вернуться к поиску
+            </a>
+        </div>
+
+        <div class="tasks-section">
+            <div class="tasks-section__title">&#128176; Цены в магазинах</div>
+            <table class="tasks-table" id="pricesTable">
+                <thead>
+                    <tr>
+                        <th>Магазин</th>
+                        <th>Цена</th>
+                        <th>Ссылка</th>
+                        <th>Обновлено</th>
+                    </tr>
+                </thead>
+                <tbody id="pricesBody">
+                    <tr><td colspan="4" class="no-tasks">Загрузка...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer class="footer">
+            Price Aggregator &copy; 2026
+        </footer>
+    </div>
+
+    <script src="/static/js/product.js?v=3"></script>
+</body>
+</html>
