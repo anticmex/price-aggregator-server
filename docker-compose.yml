@@ -41,7 +41,7 @@ services:
   app:
     build:
       context: ./backend
-      dockerfile: backend/Dockerfile
+      dockerfile: Dockerfile
     container_name: price-aggregator-app
     restart: unless-stopped
     environment:
@@ -68,6 +68,7 @@ services:
       start_period: 60s
     networks:
       - price-aggregator
+    shm_size: 2gb
     deploy:
       resources:
         limits:
