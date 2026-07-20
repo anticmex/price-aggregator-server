@@ -186,6 +186,10 @@ class BrowserManager:
             "--window-size=1920,1080",
             "--start-maximized",
             "--headless",
+            "--disable-setuid-sandbox",
+            "--disable-gpu-sandbox",
+            "--no-zygote",
+            "--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         ]
         if self.incognito:
             chrome_args.append("--incognito")
@@ -195,7 +199,7 @@ class BrowserManager:
         self.process = subprocess.Popen(
             [chrome_path] + chrome_args,
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.STDOUT,
             creationflags=subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0,
         )
 
