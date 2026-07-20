@@ -40,7 +40,7 @@ _normalizer_initialized = False
 # Ашан (retailer_id=2) — HTTP-only, не использует Chrome, семафор не нужен.
 # На 4 GB RAM: 2 Chrome × ~400 MB + ОС + PostgreSQL + Redis + FastAPI = ~3.2 GB.
 # Буфер ~800 MB на пики и второго пользователя.
-_CHROME_SEMAPHORE = asyncio.Semaphore(2)
+_CHROME_SEMAPHORE = asyncio.Semaphore(1)
 
 
 async def _ensure_normalizer() -> None:
@@ -121,18 +121,6 @@ class ParserOrchestrator:
 
                 async with async_session() as parser_db:
                     parser = parser_cls(db_session=parser_db, chain_id=retailer_id)
-
-                    # Специальная ветка Ленты: предварительная проверка
-                    if retailer_id == 4:
-                        has_products = await parser.check_products_available(query)
-                        if not has_products:
-                            await self._set_attempt_status(
-                                attempt_id,
-                                ParsingStatus.SUCCESS,
-                                error_message="Товары не найдены",
-                            )
-                            await parser.close()
-                            return
 
                     # Единая подготовка через интерфейс BaseParser
                     await parser.prepare(city, address)

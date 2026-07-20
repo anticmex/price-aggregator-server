@@ -32,7 +32,7 @@ STALENESS_HOURS = 6
 
 # Семафор: максимум 2 Chrome-парсера одновременно (RAM-бюджет 4 GB).
 # Ашан (retailer_id=2) — HTTP-only, семафор не нужен.
-_CHROME_SEMAPHORE = asyncio.Semaphore(2)
+_CHROME_SEMAPHORE = asyncio.Semaphore(1)
 
 
 async def _launch_with_semaphore(retailer_id: int, orchestrator: ParserOrchestrator, **kwargs) -> None:
@@ -148,6 +148,10 @@ def _group_price_rows(
     rows: list[tuple],
     limit: Optional[int] = None,
 ) -> list[dict]:
+    # FastAPI Query(None) может прийти как объект Query
+    if limit is not None and not isinstance(limit, int):
+        limit = None
+
     grouped: dict[str, dict] = {}
     for raw_name, chain_name, price, source_url, image_url, product_key in rows:
         key = product_key if product_key else raw_name
@@ -275,8 +279,8 @@ async def get_cached_results(
         .join(ProductPrice, RetailerProduct.id == ProductPrice.retailer_product_id)
         .join(RetailChain, RetailerProduct.chain_id == RetailChain.id)
         .where(
-            RetailerProduct.search_query == norm_q,
-            RetailerProduct.city == norm_city,
+            func.lower(RetailerProduct.search_query) == norm_q,
+            func.lower(RetailerProduct.city) == norm_city,
             RetailerProduct.chain_id != 2,  # Ашан обрабатывается отдельно
             ProductPrice.scanned_at >= cutoff,
         )
@@ -557,7 +561,7 @@ async def search(
         browser_results = await get_cached_results(db, norm_q, norm_city, limit)
         all_results = auchan_results + browser_results
         all_results.sort(key=lambda x: x["min_price"])
-        if limit:
+        if limit is not None and isinstance(limit, int):
             all_results = all_results[:limit]
 
         if pending_retailers:
@@ -721,7 +725,7 @@ async def search_blocking(
 
         all_results = auchan_results + browser_results
         all_results.sort(key=lambda x: x["min_price"])
-        if limit:
+        if limit is not None and isinstance(limit, int):
             all_results = all_results[:limit]
 
         if pending_retailers:
