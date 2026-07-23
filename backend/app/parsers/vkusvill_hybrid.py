@@ -80,6 +80,7 @@ class VkusvillHybridParser(VkusvillChromeParser):
             port=None,
             profile_dir=self._profile_dir,
             incognito=False,
+            proxy="http://172.18.0.1:18082",
             base_url=self.base_url,
             blocked_resources=["image", "media", "font"],
         )

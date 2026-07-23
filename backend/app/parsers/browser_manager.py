@@ -31,12 +31,14 @@ class BrowserManager:
         base_url: str = "",
         blocked_resources: Optional[list[str]] = None,
         incognito: bool = False,
+        proxy: Optional[str] = None,
     ):
         self.port = port
         self.profile_dir = profile_dir
         self.base_url = base_url
         self.blocked_resources = blocked_resources or []
         self.incognito = incognito
+        self.proxy = proxy
 
         self._temp_dir: Optional[str] = None
         self.process: Optional[subprocess.Popen] = None
@@ -191,6 +193,9 @@ class BrowserManager:
             "--no-zygote",
             "--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         ]
+        if self.proxy:
+            chrome_args.append(f"--proxy-server={self.proxy}")
+            chrome_args.append("--proxy-bypass-list=<-loopback>")
         if self.incognito:
             chrome_args.append("--incognito")
 
