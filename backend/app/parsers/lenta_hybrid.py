@@ -96,7 +96,12 @@ class LentaHybridParser(BaseParser):
                     text = await btn.inner_text()
                     logger.debug("Переключатель %d: '%s'", i, text)
                     if "Доставка" in text and "Самовывоз" not in text and "Магазины" not in text:
-                        delivery_btn = btn
+                        # Кликаем по родительской кнопке, а не по DIV .switch-button
+                        parent_btn = btn.locator('xpath=ancestor::button[1]')
+                        if await parent_btn.count() > 0:
+                            delivery_btn = parent_btn
+                        else:
+                            delivery_btn = btn
                         break
 
             if delivery_btn is None:
