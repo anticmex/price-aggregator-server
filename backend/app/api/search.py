@@ -24,10 +24,10 @@ from app.services.orchestrator import ParserOrchestrator
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-STALENESS_HOURS = 6
+STALENESS_HOURS = 24
 
 
-STALENESS_HOURS = 6
+STALENESS_HOURS = 24
 
 
 # Семафор: максимум 2 Chrome-парсера одновременно (RAM-бюджет 4 GB).
@@ -288,7 +288,7 @@ async def get_cached_results(
     )
     result = await db.execute(stmt)
     rows = result.all()
-    return _group_price_rows(rows, limit)
+    return _group_price_rows(rows)
 
 
 # ---------------------------------------------------------------------------
@@ -325,7 +325,7 @@ async def get_auchan_results(
     )
     result = await db.execute(stmt)
     rows = result.all()
-    return _group_price_rows(rows, limit)
+    return _group_price_rows(rows)
 
 
 # ---------------------------------------------------------------------------
@@ -556,9 +556,9 @@ async def search(
         auchan_results = []
         merchant_id = await _resolve_auchan_merchant_id(db, norm_city)
         if merchant_id:
-            auchan_results = await get_auchan_results(db, norm_q, merchant_id, limit)
+            auchan_results = await get_auchan_results(db, norm_q, merchant_id, None)
 
-        browser_results = await get_cached_results(db, norm_q, norm_city, limit)
+        browser_results = await get_cached_results(db, norm_q, norm_city, None)
         all_results = auchan_results + browser_results
         all_results.sort(key=lambda x: x["min_price"])
         if limit is not None and isinstance(limit, int):
@@ -721,7 +721,7 @@ async def search_blocking(
         if auchan_merchant_id:
             auchan_results = await get_auchan_results(db, norm_q, auchan_merchant_id, limit)
 
-        browser_results = await get_cached_results(db, norm_q, norm_city, limit)
+        browser_results = await get_cached_results(db, norm_q, norm_city, None)
 
         all_results = auchan_results + browser_results
         all_results.sort(key=lambda x: x["min_price"])
