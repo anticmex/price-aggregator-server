@@ -38,7 +38,7 @@
     const SESSION_KEY = 'lastSearch';
     const ADDRESS_KEY = 'selectedAddress';
     const POLL_INTERVAL = 2000;
-    const TIMEOUT_SEC = 60;
+    const TIMEOUT_SEC = 300;
     const CAPTCHA_WAIT_SEC = 30;
 
     let selectedCity = localStorage.getItem('selectedCity') || '';
@@ -455,7 +455,7 @@
 
                 const backendAllDone = statusData.all_done;
                 const elapsed = (Date.now() - startTime) / 1000;
-                if (backendAllDone || elapsed >= TIMEOUT_SEC) {
+                if (backendAllDone) {
                     stopPolling();
                     const finalUrl = `/api/search?q=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}&local_only=false&address=${encodeURIComponent(selectedAddress)}`;
                     const finalResp = await fetch(finalUrl);
@@ -480,6 +480,9 @@
                     } else {
                         hideWarning();
                     }
+                } else if (elapsed >= TIMEOUT_SEC) {
+                    stopPolling();
+                    showWarning('⏳ Некоторые магазины не ответили вовремя. Показаны результаты по готовым магазинам.');
                 }
             } catch (err) {
                 console.warn('Ошибка опроса:', err);
