@@ -325,7 +325,7 @@ class LentaHybridParser(BaseParser):
                 const results = [];
                 cards.forEach(card => {
                     const nameEl = card.querySelector('[automation-id="product-names"]');
-                    const priceEl = card.querySelector('.product-position-price');
+                    const priceEl = card.querySelector('[automation-id="product-price"]');
                     const imgEl = card.querySelector('img');
                     const linkEl = card.querySelector('a[automation-id="productCard"]');
                     results.push({
@@ -389,7 +389,7 @@ class LentaHybridParser(BaseParser):
             if not item.get("rawName"):
                 continue
             try:
-                price_text = item["priceText"].replace("\xa0", " ").replace("₽", "").replace(",", ".")
+                price_text = item["priceText"].split("\n")[0].replace("\xa0", " ").replace("₽", "").replace(",", ".")
                 import re as _re
                 m = _re.search(r'[\d\s]+[.,]?\d*', price_text)
                 price = float(m.group().replace(" ", "").replace("\u202f", "")) if m else 0.0
