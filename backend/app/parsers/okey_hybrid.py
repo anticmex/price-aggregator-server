@@ -83,7 +83,6 @@ class OkeyHybridParser(BaseParser):
             base_url=self.BASE_URL,
             blocked_resources=["image", "font", "media"],
             incognito=False,
-            proxy="http://172.18.0.1:18082",
         )
 
         logger.info("OkeyHybrid: starting Chrome...")

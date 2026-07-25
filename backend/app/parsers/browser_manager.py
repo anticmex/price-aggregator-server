@@ -38,7 +38,7 @@ class BrowserManager:
         self.base_url = base_url
         self.blocked_resources = blocked_resources or []
         self.incognito = incognito
-        self.proxy = proxy
+        self.proxy = proxy or os.getenv("PROXY_URLS")
 
         self._temp_dir: Optional[str] = None
         self.process: Optional[subprocess.Popen] = None
