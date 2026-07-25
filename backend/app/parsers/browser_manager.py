@@ -195,7 +195,6 @@ class BrowserManager:
         ]
         if self.proxy:
             chrome_args.append(f"--proxy-server={self.proxy}")
-            chrome_args.append("--proxy-bypass-list=<-loopback>")
         if self.incognito:
             chrome_args.append("--incognito")
 
