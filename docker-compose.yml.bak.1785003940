@@ -1,0 +1,102 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: price-aggregator-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_env}
+      POSTGRES_DB: ${POSTGRES_DB:-price_aggregator}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - price-aggregator
+
+  redis:
+    image: redis:7-alpine
+    container_name: price-aggregator-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - price-aggregator
+
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: price-aggregator-app
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-change_me_in_env}@postgres:5432/${POSTGRES_DB:-price_aggregator}
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-change_me_to_random_32_chars}
+      DADATA_API_KEY: ${DADATA_API_KEY:-}
+      PROXY_URLS: ${PROXY_URLS:-}
+    volumes:
+      - chrome_profiles:/app/chrome_profiles
+      - app_logs:/app/logs
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - price-aggregator
+    shm_size: 2gb
+    deploy:
+      resources:
+        limits:
+          memory: 3.5G
+        reservations:
+          memory: 1G
+
+  nginx:
+    image: nginx:alpine
+    container_name: price-aggregator-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./backend/app/static:/var/www/static:ro
+    depends_on:
+      - app
+    networks:
+      - price-aggregator
+
+volumes:
+  postgres_data:
+  redis_data:
+  chrome_profiles:
+  app_logs:
+
+networks:
+  price-aggregator:
+    driver: bridge

@@ -1,0 +1,22 @@
+[1mdiff --git a/backend/app/parsers/lenta_hybrid.py b/backend/app/parsers/lenta_hybrid.py[m
+[1mindex 5ca5064..26ea194 100644[m
+[1m--- a/backend/app/parsers/lenta_hybrid.py[m
+[1m+++ b/backend/app/parsers/lenta_hybrid.py[m
+[36m@@ -325,7 +325,7 @@[m [mclass LentaHybridParser(BaseParser):[m
+                 const results = [];[m
+                 cards.forEach(card => {[m
+                     const nameEl = card.querySelector('[automation-id="product-names"]');[m
+[31m-                    const priceEl = card.querySelector('.product-position-price');[m
+[32m+[m[32m                    const priceEl = card.querySelector('[automation-id="product-price"]');[m
+                     const imgEl = card.querySelector('img');[m
+                     const linkEl = card.querySelector('a[automation-id="productCard"]');[m
+                     results.push({[m
+[36m@@ -389,7 +389,7 @@[m [mclass LentaHybridParser(BaseParser):[m
+             if not item.get("rawName"):[m
+                 continue[m
+             try:[m
+[31m-                price_text = item["priceText"].replace("\xa0", " ").replace("₽", "").replace(",", ".")[m
+[32m+[m[32m                price_text = item["priceText"].split("\n")[0].replace("\xa0", " ").replace("₽", "").replace(",", ".")[m
+                 import re as _re[m
+                 m = _re.search(r'[\d\s]+[.,]?\d*', price_text)[m
+                 price = float(m.group().replace(" ", "").replace("\u202f", "")) if m else 0.0[m

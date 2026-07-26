@@ -315,6 +315,7 @@ class LentaHybridParser(BaseParser):
             # 1. Ждём рендер карточек (как в lenta_chrome.py)
             try:
                 await page.wait_for_selector('[automation-id="card-goods-in-grid"]', timeout=10000)
+                await asyncio.sleep(5)
             except Exception:
                 logger.warning("Карточки товаров не появились")
                 break
@@ -325,12 +326,14 @@ class LentaHybridParser(BaseParser):
                 const results = [];
                 cards.forEach(card => {
                     const nameEl = card.querySelector('[automation-id="product-names"]');
-                    const priceEl = card.querySelector('[automation-id="product-price"]');
+                    const fullText = card.innerText || '';
+                    const priceMatch = fullText.match(/(\d{2,3}[\s\xa0]*[.,]\d{2})\s*₽/);
+                    const priceText = priceMatch ? priceMatch[1] : '';
                     const imgEl = card.querySelector('img');
                     const linkEl = card.querySelector('a[automation-id="productCard"]');
                     results.push({
                         rawName: nameEl ? nameEl.innerText.trim() : '',
-                        priceText: priceEl ? priceEl.innerText.trim() : '',
+                        priceText: priceText,
                         imageUrl: imgEl ? imgEl.getAttribute('src') || '' : '',
                         productUrl: linkEl ? linkEl.getAttribute('href') || '' : '',
                     });

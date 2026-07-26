@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    network_mode: host
+    environment:
+      - HTTP_PROXY=http://127.0.0.1:18081
+      - HTTPS_PROXY=http://127.0.0.1:18081
+      - NO_PROXY=localhost,127.0.0.1
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: python run.py
+    restart: unless-stopped
